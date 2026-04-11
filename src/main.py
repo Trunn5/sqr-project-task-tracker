@@ -34,7 +34,11 @@ def _task_or_404(db: Session, task_id: int) -> models.Task:
     return row
 
 
-@app.post("/tasks/", response_model=TaskResponse, status_code=status.HTTP_201_CREATED)
+@app.post(
+    "/tasks/",
+    response_model=TaskResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 def create_task(
     body: TaskCreate,
     db: Session = Depends(get_db),
