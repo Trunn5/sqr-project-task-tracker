@@ -34,3 +34,72 @@ jobs:
 
       - name: bandit
         run: poetry run bandit -r src/ -ll
+
+      - name: radon cc report
+        run: poetry run radon cc -a -nc src/
+
+      - name: radon cc gate
+        run: |
+          poetry run python << 'PY'
+          import json
+          import subprocess
+          import sys
+
+          raw = subprocess.check_output(
+              ["poetry", "run", "radon", "cc", "src/", "-j"],
+              text=True,
+          )
+          data = json.loads(raw)
+          bad = []
+          for path, blocks in data.items():
+              for b in blocks:
+                  if b.get("type") not in ("function", "method"):
+                      continue
+                  c = b.get("complexity", 0)
+                  if c >= 10:
+                      bad.append((path, b.get("name"), c))
+          if bad:
+              for item in bad:
+                  print(item)
+              sys.exit(1)
+          PY
+
+      - name: radon mi report
+        run: poetry run radon mi -s src/
+
+      - name: radon mi gate
+        run: |
+          poetry run python << 'PY'
+          import json
+          import subprocess
+          import sys
+
+
+          def collect(obj):
+              if isinstance(obj, dict):
+                  m = obj.get("mi")
+                  if isinstance(m, (int, float)):
+                      yield float(m)
+                  for v in obj.values():
+                      yield from collect(v)
+              elif isinstance(obj, list):
+                  for x in obj:
+                      yield from collect(x)
+
+
+          raw = subprocess.check_output(
+              ["poetry", "run", "radon", "mi", "src/", "-j"],
+              text=True,
+          )
+          data = json.loads(raw)
+          scores = list(collect(data))
+          if not scores:
+              sys.exit(0)
+          avg = sum(scores) / len(scores)
+          print("average_mi", avg)
+          if avg < 70:
+              sys.exit(1)
+          PY
+
+      - name: pytest
+        run: poetry run pytest --cov=src --cov-fail-under=70
