@@ -1,0 +1,36 @@
+[project]
+name = "sqr-project-task-tracker"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Dmitrii Prosvirkin",email = "prosvirkin.dmitry@gmail.com"}
+]
+requires-python = "^3.10"
+dependencies = [
+    "fastapi (>=0.135.3,<0.136.0)",
+    "uvicorn (>=0.44.0,<0.45.0)",
+    "sqlalchemy (>=2.0.49,<3.0.0)",
+    "pydantic (>=2.12.5,<3.0.0)",
+    "streamlit (>=1.56.0,<2.0.0)"
+]
+
+
+[tool.poetry]
+package-mode = false
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "pytest (>=9.0.3,<10.0.0)",
+    "pytest-cov (>=7.1.0,<8.0.0)",
+    "flake8 (>=7.3.0,<8.0.0)",
+    "mypy (>=1.20.0,<2.0.0)",
+    "bandit (>=1.9.4,<2.0.0)",
+    "radon (>=6.0.1,<7.0.0)",
+    "locust (>=2.43.4,<3.0.0)",
+    "httpx (>=0.28.1,<0.29.0)",
+    "pre-commit (>=4.5.1,<5.0.0)"
+]
