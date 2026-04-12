@@ -11,7 +11,7 @@ the frontend provides an interactive web interface for managing tasks
 clone the repository and install dependencies with Poetry
 
 ```
-git clone <repo-url>
+git clone git@github.com:Trunn5/sqr-project-task-tracker.git
 cd sqr-project-task-tracker
 poetry install
 ```
@@ -48,11 +48,34 @@ poetry run radon cc -a -nc src/
 poetry run radon mi -s src/
 ```
 
-run load tests with Locust
+run load tests with Locust (start the API server first)
 
 ```
-poetry run locust -f locustfile.py
+poetry run locust -f tests/performance/locustfile.py
 ```
+
+### Quality Gates
+
+| Check | Result |
+| ----- | ------ |
+| pytest coverage | 95.18% (threshold: 70%) |
+| flake8 | passed |
+| mypy --strict | no issues found |
+| bandit -ll| no issues identified |
+| radon cc | A (avg 2.37) |
+| radon mi | A among all files (loest 42.81) |
+
+### Performance Results
+
+local load test results (10 users, 1 minute duration):
+
+| Metric | Value |
+| ------ | ----- |
+| Requests per second | 41.94 RPS |
+| P95 response time | 110 ms |
+| Average response time | 54.13 ms |
+
+all endpoints meet the P95 < 200ms requirement - [results](tests/performance/artifacts/ten-users-one-minute.png)
 
 ## API usage description
 
